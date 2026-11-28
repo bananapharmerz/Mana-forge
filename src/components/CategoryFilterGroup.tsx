@@ -10,6 +10,8 @@ export default function CategoryFilterGroup({
   items,
   activeSlug,
   q,
+  paramName = "category",
+  keep,
 }: {
   title: string;
   basePath: string;
@@ -17,6 +19,11 @@ export default function CategoryFilterGroup({
   items: CommanderCategory[];
   activeSlug?: string;
   q?: string;
+  // Which URL parameter this row sets. /commanders uses "color" for the colour row when a tribe
+  // or theme is also picked, so the two can be combined.
+  paramName?: "category" | "color";
+  // Other filters to carry along on every chip link, so picking one row doesn't drop the other.
+  keep?: Record<string, string>;
 }) {
   // If the active category was picked from "Search more" and isn't one of the first few, pin it
   // to the front so the row always shows what's currently selected instead of hiding it.
@@ -30,10 +37,11 @@ export default function CategoryFilterGroup({
       <div className="flex flex-wrap items-center gap-1.5">
         {preview.map((c) => {
           const isActive = activeSlug === c.slug;
-          // Clicking the already-active tab deselects it and drops back to the unfiltered page.
+          // Clicking the already-active tab deselects it; any filter passed in `keep` stays on.
+          const rest = new URLSearchParams({ ...(keep ?? {}), ...(q ? { q } : {}) });
           const href = isActive
-            ? `${basePath}${q ? `?${new URLSearchParams({ q })}` : ""}`
-            : `${basePath}?${new URLSearchParams({ category: c.slug, ...(q ? { q } : {}) })}`;
+            ? `${basePath}${rest.toString() ? `?${rest}` : ""}`
+            : `${basePath}?${new URLSearchParams({ [paramName]: c.slug, ...(keep ?? {}), ...(q ? { q } : {}) })}`;
           return (
             <Link
               key={c.slug}

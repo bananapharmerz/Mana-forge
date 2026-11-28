@@ -29,7 +29,7 @@ export const revalidate = 3600;
 export default async function CommandersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; q?: string; set?: string; setName?: string; sort?: string }>;
+  searchParams: Promise<{ category?: string; color?: string; q?: string; set?: string; setName?: string; sort?: string }>;
 }) {
   const params = await searchParams;
   const categorySlug = params.category;
@@ -39,8 +39,21 @@ export default async function CommandersPage({
   const sort = params.sort === "color" ? "color" : undefined;
   const category = categorySlug ? findCategory(categorySlug) : undefined;
 
+  // A colour can be paired with one tribe or theme (?color=mono-r&category=dragons), so players can
+  // ask for 'mono-red Dragons'. Only slugs from our own lists count; anything else in the URL is
+  // ignored, and old single ?category= links behave exactly as before.
+  const pairCategory = categorySlug ? [...typalCategories, ...themeCategories].find((c) => c.slug === categorySlug) : undefined;
+  const urlColor = params.color ? colorIdentityCategories.find((c) => c.slug === params.color) : undefined;
+  const colorFilter = urlColor && (pairCategory || !category) ? urlColor : undefined;
+  // The colour that's on, whether it came from ?color= or from an old ?category=<colour> link.
+  const activeColor = colorFilter ?? colorIdentityCategories.find((c) => c.slug === categorySlug);
+  const colorSlug = colorFilter?.slug;
+  const pair = colorFilter && pairCategory ? { color: colorFilter, other: pairCategory } : undefined;
+  const colorName = (c: { label: string }) => c.label.split(" (")[0];
+
   // Preserve the active filters when switching sort order.
   const sortKeep = new URLSearchParams();
+  if (colorSlug) sortKeep.set("color", colorSlug);
   if (categorySlug) sortKeep.set("category", categorySlug);
   if (setCode) sortKeep.set("set", setCode);
   if (setName) sortKeep.set("setName", setName);
@@ -50,11 +63,24 @@ export default async function CommandersPage({
   colorKeep.set("sort", "color");
   const colorHref = `/commanders?${colorKeep}`;
 
-  const baseQuery = category?.query ?? (setCode ? `is:commander e:${setCode}` : "is:commander");
+  // The pair is one Scryfall search: both queries joined with a space (the second wrapped in
+  // brackets so an 'or' inside it can't swallow the colour), so it costs no extra requests.
+  const pairQuery = pair ? `${pair.color.query} (${pair.other.query.replace(/^is:commander\s*/, "")})` : undefined;
+  const baseQuery = pairQuery ?? category?.query ?? colorFilter?.query ?? (setCode ? `is:commander e:${setCode}` : "is:commander");
   const query = q ? `${baseQuery} ${q}` : baseQuery;
 
+  // Removing one chip of the pair keeps the other, as a plain single-filter link.
+  const withOnly = (slug: string) => {
+    const p = new URLSearchParams({ category: slug });
+    if (q) p.set("q", q);
+    if (sort) p.set("sort", sort);
+    return `/commanders?${p}`;
+  };
+
   const moreOpen = Boolean(setCode) || [...typalCategories, ...themeCategories, ...multiCommanderCategories, ...companionCategories, ...productCategories].some((c) => c.slug === categorySlug);
-  const activeLabel = category?.label ?? (setCode ? setName ?? setCode.toUpperCase() : undefined);
+  const activeLabel = pair
+    ? `${colorName(pair.color)} ${pair.other.label}`
+    : category?.label ?? colorFilter?.label ?? (setCode ? setName ?? setCode.toUpperCase() : undefined);
 
   // A page filtered to one set gets no 'New' badges: they'd be on every card and mean nothing.
   const [firstPage, session, newestSetCodes] = await Promise.all([
@@ -72,6 +98,7 @@ export default async function CommandersPage({
       <PageHeader title={activeLabel ?? "Commanders"} description="Every legendary commander ever printed, most played first. Pick one to see its best cards and the decks built around it." width="max-w-[1600px]" />
       <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 sm:py-10">
       <form action="/commanders" method="GET" className="mb-6 flex gap-2">
+        {colorSlug && <input type="hidden" name="color" value={colorSlug} />}
         {categorySlug && <input type="hidden" name="category" value={categorySlug} />}
         {setCode && <input type="hidden" name="set" value={setCode} />}
         {setName && <input type="hidden" name="setName" value={setName} />}
@@ -88,7 +115,7 @@ export default async function CommandersPage({
         >
           Search
         </button>
-        {(q || categorySlug || setCode) && (
+        {(q || categorySlug || colorSlug || setCode) && (
           <Link
             href="/commanders"
             className="flex items-center rounded-md border border-border px-4 py-2 text-sm text-muted hover:border-gold hover:text-foreground"
@@ -105,8 +132,9 @@ export default async function CommandersPage({
           basePath="/commanders"
           browseDimension="colors"
           items={colorIdentityCategories}
-          activeSlug={categorySlug}
+          activeSlug={activeColor?.slug}
           q={q}
+          {...(pairCategory ? { paramName: "color" as const, keep: { category: pairCategory.slug } } : {})}
         />
         <details className="group rounded-md border border-border/60 px-3 py-2" open={moreOpen}>
           <summary className="cursor-pointer select-none text-xs font-semibold uppercase tracking-wide text-muted hover:text-foreground">
@@ -120,6 +148,7 @@ export default async function CommandersPage({
           items={typalCategories}
           activeSlug={categorySlug}
           q={q}
+          keep={activeColor ? { color: activeColor.slug } : undefined}
         />
         <CategoryFilterGroup
           title="Themes"
@@ -128,6 +157,7 @@ export default async function CommandersPage({
           items={themeCategories}
           activeSlug={categorySlug}
           q={q}
+          keep={activeColor ? { color: activeColor.slug } : undefined}
         />
         <CategoryFilterGroup
           title="Partners & Companions"
@@ -164,6 +194,26 @@ export default async function CommandersPage({
         </details>
       </div>
 
+      {pair && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-xs uppercase tracking-wide text-muted">Showing</span>
+          {[
+            { label: colorName(pair.color), href: withOnly(pair.other.slug) },
+            { label: pair.other.label, href: withOnly(pair.color.slug) },
+          ].map((chip) => (
+            <Link
+              key={chip.label}
+              href={chip.href}
+              aria-label={`Remove ${chip.label} filter`}
+              className="flex items-center gap-1.5 rounded-full border border-gold bg-gold/10 px-3 py-1 text-xs font-medium text-foreground hover:bg-gold/20"
+            >
+              {chip.label}
+              <span aria-hidden="true" className="text-gold-bright">×</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <span className="mr-1 text-xs uppercase tracking-wide text-muted">Sort</span>
         <Link
@@ -188,6 +238,18 @@ export default async function CommandersPage({
         ) : null}
       </div>
 
+      {pair && firstPage.cards.length === 0 ? (
+        // Some pairs simply don't exist (mono-white Dragons are rare); say so and offer a way out.
+        <div className="rounded-md border border-border/60 bg-surface px-4 py-6 text-sm text-muted">
+          <p className="mb-3 text-foreground">No {colorName(pair.color)} {pair.other.label} commanders found{q ? " for that search" : ""}.</p>
+          <p>
+            Try just{" "}
+            <Link href={withOnly(pair.other.slug)} className="font-medium text-gold-bright hover:text-gold">{pair.other.label}</Link>
+            {" "}or just{" "}
+            <Link href={withOnly(pair.color.slug)} className="font-medium text-gold-bright hover:text-gold">{colorName(pair.color)}</Link>.
+          </p>
+        </div>
+      ) : (
       <CommandersFeed
         key={`${query}|${sort ?? ""}`}
         query={query}
@@ -199,6 +261,7 @@ export default async function CommandersPage({
         tier={user?.tier}
         newestSetCodes={newestSetCodes}
       />
+      )}
 
       {/* Internal links into the "best of" landing pages: crawlable entry points for search and
           quick jump-offs for players. These rank for "best <X> commanders" and otherwise only
