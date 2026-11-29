@@ -2,6 +2,7 @@ import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import CommandersFeed from "@/components/CommandersFeed";
 import CategoryFilterGroup from "@/components/CategoryFilterGroup";
+import ColorDots, { colorNames } from "@/components/ColorDots";
 import {
   colorIdentityCategories,
   typalCategories,
@@ -210,9 +211,16 @@ export default async function CommandersPage({
             <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
               {colorIdentityCategories.map((c) => (
                 <li key={c.slug}>
-                  <Link href={`/commanders/best/${c.slug}`} className="text-foreground hover:text-gold-bright">
+                  <Link
+                    href={`/commanders/best/${c.slug}`}
+                    title={colorNames(c.colors ?? [])}
+                    className="text-foreground hover:text-gold-bright"
+                  >
+                    <ColorDots colors={c.colors ?? []} />
                     {c.label.split(" (")[0]}
                   </Link>
+                  {/* Outside the link so the anchor text search engines see stays the same. */}
+                  <span className="sr-only"> ({colorNames(c.colors ?? [])})</span>
                 </li>
               ))}
             </ul>
