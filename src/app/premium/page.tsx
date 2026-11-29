@@ -356,6 +356,19 @@ export default function PremiumPage() {
             {error}
           </div>
         )}
+        {/* Who's behind the site. A real person is a reason to trust (and support) a small site,
+            so say it plainly. The link goes to the Impressum so the claim always matches it. Kept
+            below the consent tick and order button on purpose, and shown to everyone. */}
+        <div className="mt-5 flex items-center gap-3 border-t border-border pt-4 text-left text-xs text-muted">
+          <span aria-hidden className="shrink-0">
+            <Ember mood="happy" size={36} className="block" />
+          </span>
+          <p>
+            Made and run by{" "}
+            <Link href="/legal/impressum" className="underline hover:text-gold-bright">one Commander player</Link> in
+            Germany. Your subscription pays for the servers and the next feature.
+          </p>
+        </div>
         </aside>
       </div>
       <PremiumFaq />
