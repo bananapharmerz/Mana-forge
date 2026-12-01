@@ -212,6 +212,15 @@ export default async function CommanderDecksPage({
     { id: "site-decks", label: "Site Decks", show: true },
   ].filter((t) => t.show);
 
+  // The hero's jump row: the sections people most want, in plain words. Top and new cards only exist
+  // when EDHREC data loaded (they sit inside that block), so they go by the same checks as the tabs.
+  const quickLinks = [
+    { id: "most-played", label: "Top cards", show: !!edhrec && topCards.length > 0 },
+    { id: "new-cards", label: "New cards", show: !!edhrec && newCards.length > 0 },
+    { id: "public-decks", label: "Decklists", show: !!edhrecDecks && edhrecDecks.length > 0 },
+    { id: "site-decks", label: siteDecks.length > 0 ? `${SITE.name} decks (${siteDecks.length})` : `${SITE.name} decks`, show: true },
+  ].filter((l) => l.show);
+
   return (
     <>
     <ArtBand art={card.image_uris?.art_crop ?? card.card_faces?.[0]?.image_uris?.art_crop} colors={card.color_identity}>
@@ -292,6 +301,19 @@ export default async function CommanderDecksPage({
               Build a deck with {card.name}
             </Link>
           </div>
+          {/* Most visitors read the hero and leave without seeing what's further down. A short row of
+              jump links shows at a glance that there are top cards and real decks below, plus a way on
+              to other commanders. Only sections this page actually renders are listed. */}
+          <nav aria-label="On this page" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
+            {quickLinks.map((l) => (
+              <a key={l.id} href={`#${l.id}`} className="text-[#cdbf9e] underline hover:text-[#f5ecd6]">
+                {l.label}
+              </a>
+            ))}
+            <Link href="/commanders" className="text-[#cdbf9e] underline hover:text-[#f5ecd6]">
+              More commanders →
+            </Link>
+          </nav>
         </div>
       </div>
     </div>
