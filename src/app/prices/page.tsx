@@ -212,6 +212,18 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
         </div>
       </section>
 
+      {/* Most visits ended here, so offer a next step. Three links at most; Premium is labelled as paid. */}
+      <nav aria-label="Keep going" className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted">Keep going</span>
+        <Link href="/prices/budget-staples" className="text-gold-bright underline hover:text-foreground">Budget staples →</Link>
+        <Link href="/deck-builder" className="text-gold-bright underline hover:text-foreground">Build a deck →</Link>
+        {me?.tier !== "premium" && (
+          <Link href="/premium" className="text-gold-bright underline hover:text-foreground">
+            More price alerts and deck value <span className="text-muted no-underline">(Premium, paid)</span> →
+          </Link>
+        )}
+      </nav>
+
       {!uid && (
         <section className="mt-10">
           <h2 className="mb-3 font-display text-2xl font-semibold text-foreground">Your watchlist</h2>
