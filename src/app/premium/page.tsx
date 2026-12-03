@@ -19,18 +19,65 @@ import {
 import { BOX_PACKS, FREE_PACK_RIPS, FREE_PRICE_ALERTS, FREE_TIER_DECK_LIMIT, PREMIUM_PACK_RIPS, PREMIUM_PLANS, PREMIUM_VAT_NOTE, TRIAL_DAYS, planPrice, type PremiumPlan } from "@/lib/tier";
 import { SITE } from "@/lib/site";
 
-const BENEFITS = [
+type Benefit = { feature: string; free: string; premium: string };
+
+// The reasons people actually pay come first; ten rows of equal weight buried them. The rest
+// fold away under "Show all perks" (a plain <details>, so it opens without JavaScript too).
+const TOP_BENEFITS: Benefit[] = [
   { feature: "Build without a deck limit", free: "Up to 10 decks", premium: "Unlimited decks" },
   { feature: "A clean, ad-free site", free: "Ads across the site", premium: "No ads, anywhere" },
-  { feature: "Jump straight into a game", free: "30s wait", premium: "Instant" },
   { feature: "Catch a card before it spikes", free: `${FREE_PRICE_ALERTS} cards watched`, premium: "Every card, plus weekly deck moves" },
   { feature: "See what your deck is worth", free: "—", premium: "Week, month and year, in the builder" },
-  { feature: "Cheaper swaps for cards in your deck", free: "Build a budget deck in Deck Doctor", premium: "Per-card upgrade picks in the builder" },
-  { feature: "Print proxies to playtest", free: "Print-at-home PDF, card by card", premium: "Print a whole deck in one click, with double-faced backs" },
-  { feature: "Rip more packs", free: `${FREE_PACK_RIPS} packs a day`, premium: `${PREMIUM_PACK_RIPS} a day, plus a ${BOX_PACKS}-pack booster box every week` },
   { feature: "Never lose a good version", free: "—", premium: "Save, compare and restore any version" },
+];
+
+const MORE_BENEFITS: Benefit[] = [
+  { feature: "Jump straight into a game", free: "30s wait", premium: "Instant" },
+  { feature: "Cheaper swaps for cards in your deck", free: "Build a budget deck in Deck Doctor", premium: "Per-card upgrade picks in the builder" },
+  // Proxy printing is switched off with the store (see lib/site.ts), and we only list perks
+  // people can actually use today. It comes back on its own when the shop is switched on.
+  ...(process.env.NEXT_PUBLIC_SHOP_ENABLED === "1"
+    ? [{ feature: "Print proxies to playtest", free: "Print-at-home PDF, card by card", premium: "Print a whole deck in one click, with double-faced backs" }]
+    : []),
+  { feature: "Rip more packs", free: `${FREE_PACK_RIPS} packs a day`, premium: `${PREMIUM_PACK_RIPS} a day, plus a ${BOX_PACKS}-pack booster box every week` },
   { feature: "Back the site you use", free: "—", premium: "Supporter badge on your public decks" },
 ];
+
+const ALL_BENEFITS_COUNT = TOP_BENEFITS.length + MORE_BENEFITS.length;
+
+function BenefitRows({ rows }: { rows: Benefit[] }) {
+  return (
+    <>
+      {rows.map((b, i) => (
+        <tr key={b.feature} className="border-t border-border">
+          <th scope="row" className="p-3 text-left font-medium text-foreground">{b.feature}</th>
+          <td className="p-3 text-muted">
+            {b.free === "—" ? (
+              <span className="text-red-700/70"><span aria-hidden>✕ </span>Not included</span>
+            ) : (
+              b.free
+            )}
+          </td>
+          <td className={`border-x-2 border-gold bg-gold/10 p-3 font-medium text-foreground ${i === rows.length - 1 ? "border-b-2" : ""}`}>
+            <span aria-hidden className="text-emerald-700">✓ </span>
+            {b.premium}
+          </td>
+        </tr>
+      ))}
+    </>
+  );
+}
+
+// Same three columns as the main table, so the folded rows line up underneath it.
+function BenefitCols() {
+  return (
+    <colgroup>
+      <col className="w-[38%]" />
+      <col className="w-[27%]" />
+      <col className="w-[35%]" />
+    </colgroup>
+  );
+}
 
 export default function PremiumPage() {
   const { status } = useSession();
@@ -140,11 +187,7 @@ export default function PremiumPage() {
           <div className="mt-4 overflow-hidden rounded-xl border border-border">
             <table className="w-full table-fixed border-collapse text-sm">
               <caption className="sr-only">What the free account and Premium include</caption>
-              <colgroup>
-                <col className="w-[38%]" />
-                <col className="w-[27%]" />
-                <col className="w-[35%]" />
-              </colgroup>
+              <BenefitCols />
               <thead>
                 <tr>
                   <th scope="col" className="bg-surface p-3 text-left align-bottom text-xs font-semibold uppercase tracking-wide text-muted">Feature</th>
@@ -162,25 +205,27 @@ export default function PremiumPage() {
                 </tr>
               </thead>
               <tbody>
-                {BENEFITS.map((b, i) => (
-                  <tr key={b.feature} className="border-t border-border">
-                    <th scope="row" className="p-3 text-left font-medium text-foreground">{b.feature}</th>
-                    <td className="p-3 text-muted">
-                      {b.free === "—" ? (
-                        <span className="text-red-700/70"><span aria-hidden>✕ </span>Not included</span>
-                      ) : (
-                        b.free
-                      )}
-                    </td>
-                    <td className={`border-x-2 border-gold bg-gold/10 p-3 font-medium text-foreground ${i === BENEFITS.length - 1 ? "border-b-2" : ""}`}>
-                      <span aria-hidden className="text-emerald-700">✓ </span>
-                      {b.premium}
-                    </td>
-                  </tr>
-                ))}
+                <BenefitRows rows={TOP_BENEFITS} />
               </tbody>
             </table>
           </div>
+          {MORE_BENEFITS.length > 0 && (
+            <details className="group mt-3">
+              <summary className="cursor-pointer list-none text-sm font-semibold text-gold-bright underline-offset-4 hover:underline">
+                <span className="group-open:hidden">Show all {ALL_BENEFITS_COUNT} perks</span>
+                <span className="hidden group-open:inline">Show fewer perks</span>
+              </summary>
+              <div className="mt-3 overflow-hidden rounded-xl border border-border">
+                <table className="w-full table-fixed border-collapse text-sm">
+                  <caption className="sr-only">More of what Premium includes</caption>
+                  <BenefitCols />
+                  <tbody>
+                    <BenefitRows rows={MORE_BENEFITS} />
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          )}
           <p className="mt-4 text-xs text-muted">{PREMIUM_VAT_NOTE} Card names and images stay free for everyone.</p>
         </section>
 
