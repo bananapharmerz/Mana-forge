@@ -14,7 +14,9 @@ import { SHOP_ENABLED } from "@/lib/features";
 
 type Badge = "cart" | "proxy";
 type NavItem = { href: string; label: string; badge?: Badge };
-type NavSection = { header?: string; items: NavItem[] };
+// headerHref: people often click a dropdown heading expecting the broad page, so a heading
+// with an obvious "see everything" page links to it. Headings without one stay plain text.
+type NavSection = { header?: string; headerHref?: string; items: NavItem[] };
 type NavMenu = { label: string; sections: NavSection[]; shopGated?: boolean };
 
 // Standalone top-level link (not a dropdown). Profile is its own category; Premium is the gold CTA.
@@ -28,6 +30,7 @@ const MENUS: NavMenu[] = [
     sections: [
       {
         header: "Commanders",
+        headerHref: "/commanders",
         items: [
           { href: "/commanders", label: "All Commanders" },
           { href: "/commanders/browse/colors", label: "By Color" },
@@ -44,10 +47,12 @@ const MENUS: NavMenu[] = [
       },
       {
         header: "Decks",
+        headerHref: "/decks",
         items: [{ href: "/decks", label: "Public Decks" }],
       },
       {
         header: "Sets",
+        headerHref: "/spoilers",
         items: [
           { href: "/spoilers", label: "Spoilers & New Sets" },
           { href: "/commanders/browse/sets", label: "Browse by Set" },
@@ -91,6 +96,33 @@ const MENUS: NavMenu[] = [
     ],
   },
 ];
+
+// A section heading inside a menu. Linked headings keep the small-caps label look and only
+// underline on hover, so they still read as headings; the focus ring keeps them usable by keyboard.
+function SectionHeader({
+  section,
+  className,
+  onNavigate,
+  role,
+}: {
+  section: NavSection;
+  className: string;
+  onNavigate: () => void;
+  role?: "menuitem";
+}) {
+  if (!section.header) return null;
+  if (!section.headerHref) return <p className={className}>{section.header}</p>;
+  return (
+    <Link
+      href={section.headerHref}
+      role={role}
+      onClick={onNavigate}
+      className={`${className} rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-gold`}
+    >
+      {section.header}
+    </Link>
+  );
+}
 
 export default function Nav() {
   const pathname = usePathname();
@@ -176,11 +208,12 @@ export default function Nav() {
           >
             {menu.sections.map((section, si) => (
               <div key={section.header ?? si} className={si > 0 ? "mt-1 border-t border-border pt-1" : ""}>
-                {section.header && (
-                  <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                    {section.header}
-                  </p>
-                )}
+                <SectionHeader
+                  section={section}
+                  role="menuitem"
+                  onNavigate={() => setOpenMenu(null)}
+                  className="block px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted"
+                />
                 {section.items.map((it) => {
                   const b = badgeValue(it.badge);
                   return (
@@ -352,9 +385,12 @@ export default function Nav() {
               </p>
               {menus[0].sections.map((section, si) => (
                 <div key={section.header ?? si}>
-                  {section.header && (
-                    <p className="px-3 pt-1 text-[10px] uppercase tracking-wide text-muted/70">{section.header}</p>
-                  )}
+                  {/* min-h-6: a linked heading needs a tap area of at least 24px on phones. */}
+                  <SectionHeader
+                    section={section}
+                    onNavigate={close}
+                    className="flex min-h-6 items-center px-3 pt-1 text-[10px] uppercase tracking-wide text-muted/70"
+                  />
                   {section.items.map((it) => {
                     const active = itemActive(it.href);
                     return (
@@ -395,9 +431,11 @@ export default function Nav() {
                 </p>
                 {menu.sections.map((section, si) => (
                   <div key={section.header ?? si}>
-                    {section.header && (
-                      <p className="px-3 pt-1 text-[10px] uppercase tracking-wide text-muted/70">{section.header}</p>
-                    )}
+                    <SectionHeader
+                      section={section}
+                      onNavigate={close}
+                      className="flex min-h-6 items-center px-3 pt-1 text-[10px] uppercase tracking-wide text-muted/70"
+                    />
                     {section.items.map((it) => {
                       const active = itemActive(it.href);
                       const b = badgeValue(it.badge);
