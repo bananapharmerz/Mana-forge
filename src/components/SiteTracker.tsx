@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { reportClientError } from "@/lib/reportClientError";
 
 // Sends anonymous page statistics to /api/a: which page, where the visitor came from, how long they
 // stayed, how far they scrolled and what they clicked. No cookies, no browser storage, no IDs.
@@ -110,6 +111,51 @@ export default function SiteTracker() {
     const params = new URLSearchParams(location.search);
     send({ k: "view", p: pathname, r: prev ? "" : document.referrer, s: params.get("utm_source") ?? params.get("ref") ?? "" });
   }, [pathname]);
+
+  // Error pages only see render crashes. A broken click handler, a failed deck save or a play-room
+  // socket callback never reaches them, so catch those here and send them the same masked way.
+  // At most 3 per page view, one per message, and only errors from our own scripts: extension
+  // noise and the browser's own warnings would just bury the real ones in the Repair Yard.
+  useEffect(() => {
+    const MAX_PER_PAGE = 3;
+    let path = window.location.pathname;
+    let count = 0;
+    const seen = new Set<string>();
+    const report = (err: unknown) => {
+      try {
+        if (window.location.pathname !== path) {
+          path = window.location.pathname;
+          count = 0;
+          seen.clear();
+        }
+        const error = err instanceof Error ? err : new Error(typeof err === "string" ? err : "Unhandled promise rejection");
+        const message = String(error.message || error.name || "");
+        if (!message || message === "Script error." || /ResizeObserver loop/i.test(message)) return;
+        if (count >= MAX_PER_PAGE || seen.has(message)) return;
+        seen.add(message);
+        count++;
+        reportClientError(error);
+      } catch {
+        // Reporting an error must never cause another one.
+      }
+    };
+    const onError = (e: ErrorEvent) => {
+      try {
+        // No filename or someone else's (an extension, an ad script): not ours to fix.
+        if (!e.filename || new URL(e.filename, location.href).origin !== location.origin) return;
+        report(e.error ?? e.message);
+      } catch {
+        /* never mind */
+      }
+    };
+    const onRejection = (e: PromiseRejectionEvent) => report(e.reason);
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
 
   // When the tab comes back after being hidden, start a fresh "visit" of this page.
   useEffect(() => {
