@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import {
   cardImage,
   cardArtist,
+  cardPriceUsd,
   getCardByName,
   getCardsByNames,
   type ScryfallCard,
@@ -15,6 +16,8 @@ import ManaPips from "@/components/ManaPips";
 import CardTypeChart from "@/components/CardTypeChart";
 import ManaCurveChart from "@/components/ManaCurveChart";
 import EdhrecCardTile from "@/components/EdhrecCardTile";
+import { CardSection, CardViewToggle, type CardListRow } from "@/components/CardListView";
+import { formatCents } from "@/lib/money";
 import SectionJumpDrawer from "@/components/SectionJumpDrawer";
 import PublicDeckCard from "@/components/PublicDeckCard";
 import CardSelectButton from "@/components/CardSelectButton";
@@ -85,6 +88,28 @@ export async function generateMetadata({ params }: { params: Promise<{ commander
 export const revalidate = 3600;
 
 function CardGrid({
+  cards,
+  byName,
+}: {
+  cards: EdhrecCardView[];
+  byName: Map<string, ScryfallCard>;
+}) {
+  // The same cards as plain rows, for the List view (built from data the page already has).
+  const rows: CardListRow[] = cards.map((c) => {
+    const s = byName.get(c.name);
+    const usd = s ? cardPriceUsd(s) : null;
+    return {
+      name: c.name,
+      type: s?.type_line ?? "",
+      cost: s?.mana_cost ?? null,
+      pct: c.potential_decks > 0 ? (c.num_decks / c.potential_decks) * 100 : 0,
+      price: usd !== null ? formatCents(Math.round(usd * 100)) : null,
+    };
+  });
+  return <CardSection rows={rows} grid={<TileGrid cards={cards} byName={byName} />} />;
+}
+
+function TileGrid({
   cards,
   byName,
 }: {
@@ -344,6 +369,7 @@ export default async function CommanderDecksPage({
           </div>
 
           <SectionJumpDrawer tabs={jumpTabs} />
+          <CardViewToggle />
 
           {topCards.length > 0 && (
             <div id="most-played" className="mt-8 scroll-mt-28">
