@@ -12,6 +12,7 @@ import { importGuestDeck } from "@/app/actions/decks";
 import { clearGuestDeck, loadGuestDeck } from "@/lib/guestDeck";
 import { trackGoal } from "@/components/SiteTracker";
 import { USERNAME_MAX } from "@/lib/username";
+import { RequiredLegend, RequiredMark } from "@/components/RequiredMark";
 
 const noSubscribe = () => () => {};
 
@@ -110,8 +111,9 @@ export default function SignupPage() {
       <p className="mt-1 text-sm text-muted">
         Free accounts save up to 10 decks and can play online. Premium adds unlimited decks, no ads and price alerts.
       </p>
+      <RequiredLegend className="mt-6" />
       {/* One tap with Google comes first; the age box sits above it because both ways need it. */}
-      <label className="mt-6 flex items-start gap-2 text-sm text-foreground">
+      <label className="mt-2 flex items-start gap-2 text-sm text-foreground">
         <input
           type="checkbox"
           required
@@ -120,7 +122,7 @@ export default function SignupPage() {
           onChange={(e) => setOfAge(e.target.checked)}
           className="mt-1 accent-[var(--color-gold)]"
         />
-        <span>I&apos;m 16 or older.</span>
+        <span>I&apos;m 16 or older.<RequiredMark /></span>
       </label>
       <div className="mt-4">
         <GoogleButton callbackUrl={nextPage} before={beforeGoogle} first />
@@ -128,7 +130,7 @@ export default function SignupPage() {
       <form id="signup-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div>
           <label htmlFor="signup-username" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
-            Username
+            Username<RequiredMark />
           </label>
           <div className="flex items-stretch overflow-hidden rounded-md border border-border bg-surface focus-within:border-gold">
             <span className="flex select-none items-center pl-3 pr-1 text-sm text-muted">/u/</span>
@@ -149,7 +151,7 @@ export default function SignupPage() {
         </div>
         <div>
           <label htmlFor="signup-email" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
-            Email
+            Email<RequiredMark />
           </label>
           <input
             id="signup-email"
@@ -163,7 +165,7 @@ export default function SignupPage() {
         </div>
         <div>
           <label htmlFor="signup-password" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
-            Password
+            Password<RequiredMark />
           </label>
           <PasswordInput
             id="signup-password"

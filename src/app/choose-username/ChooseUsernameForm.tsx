@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { claimUsername } from "@/app/actions/account";
 import { USERNAME_MAX } from "@/lib/username";
+import { RequiredLegend, RequiredMark } from "@/components/RequiredMark";
 
 // The gate for accounts that don't have a handle yet (Google sign-ups, older accounts). Picking
 // one sets the public handle; it doesn't make the profile public (that stays opt-in on the account).
@@ -26,9 +27,10 @@ export default function ChooseUsernameForm({ next }: { next: string }) {
 
   return (
     <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
+      <RequiredLegend />
       <div>
         <label htmlFor="choose-username" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
-          Username
+          Username<RequiredMark />
         </label>
         <div className="flex items-stretch overflow-hidden rounded-md border border-border bg-surface focus-within:border-gold">
           <span className="flex select-none items-center pl-3 pr-1 text-sm text-muted">/u/</span>
