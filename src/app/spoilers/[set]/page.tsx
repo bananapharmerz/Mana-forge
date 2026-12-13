@@ -2,7 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
-import { getSet, searchCards, cardImage, type ScryfallCard, type ScryfallSet } from "@/lib/scryfall";
+import SpoilerFits from "@/components/SpoilerFits";
+import { getSet, cardImage, type ScryfallCard, type ScryfallSet } from "@/lib/scryfall";
+import { getSetCards } from "@/lib/spoilerCards";
 
 // Set data + card list are cached in the Scryfall lib; revalidate the page on the same 6h cadence
 // so a freshly-spoiled card shows up without a redeploy.
@@ -19,24 +21,6 @@ function statusLine(set: ScryfallSet): string {
   const when = new Date(set.released_at + "T00:00:00Z").getTime();
   if (when > Date.now()) return `Releases ${fmtDate(set.released_at)}`;
   return `Released ${fmtDate(set.released_at)}`;
-}
-
-// Pull the full set, newest previews first. Scryfall pages 175 cards at a time; cap at 5 pages
-// (875 cards) so even the biggest set is covered without hammering the API.
-async function getSetCards(code: string): Promise<ScryfallCard[]> {
-  const out: ScryfallCard[] = [];
-  for (let page = 1; page <= 5; page++) {
-    const res = await searchCards(`e:${code} unique:cards`, {
-      order: "spoiled",
-      dir: "desc",
-      page,
-      unique: "cards",
-    }).catch(() => null);
-    if (!res || res.data.length === 0) break;
-    out.push(...res.data);
-    if (!res.has_more) break;
-  }
-  return out;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ set: string }> }): Promise<Metadata> {
@@ -135,6 +119,8 @@ export default async function SetSpoilerPage({ params }: { params: Promise<{ set
           </div>
         ) : (
           <>
+            {/* Personal, so it loads in the browser after the page: the gallery stays cached and fast. */}
+            <SpoilerFits setCode={set.code} />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
               {cards.map((card) => (
                 <SpoilerCard key={card.id} card={card} />
