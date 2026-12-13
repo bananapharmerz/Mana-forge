@@ -12,6 +12,7 @@ import { importGuestDeck } from "@/app/actions/decks";
 import { clearGuestDeck, loadGuestDeck } from "@/lib/guestDeck";
 import { trackGoal } from "@/components/SiteTracker";
 import { USERNAME_MAX } from "@/lib/username";
+import { TRIAL_DAYS } from "@/lib/tier";
 
 const noSubscribe = () => () => {};
 
@@ -36,6 +37,13 @@ export default function SignupPage() {
   const fromGoogle = useSyncExternalStore(
     noSubscribe,
     () => new URLSearchParams(window.location.search).get("google") === "1",
+    () => false
+  );
+  // Picked a plan on /premium while signed out: an account is a step they didn't expect, so we
+  // say it's step 1 of 2 and that the plan comes right after, instead of a plain "Create account".
+  const forPremium = useSyncExternalStore(
+    noSubscribe,
+    () => (new URLSearchParams(window.location.search).get("callbackUrl") || "").startsWith("/premium"),
     () => false
   );
   const nextPage = () => {
@@ -106,10 +114,22 @@ export default function SignupPage() {
           Almost there: tick <b>I&apos;m 16 or older</b> below, then tap <b>Continue with Google</b> again to create your account.
         </p>
       )}
-      <h1 className="font-display text-3xl font-semibold text-foreground">Create account</h1>
-      <p className="mt-1 text-sm text-muted">
-        Free accounts save up to 10 decks and can play online. Premium adds unlimited decks, no ads and price alerts.
-      </p>
+      {forPremium ? (
+        <>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gold-bright">Step 1 of 2</p>
+          <h1 className="font-display text-3xl font-semibold text-foreground">Your free account</h1>
+          <p className="mt-1 text-sm text-muted">
+            Premium needs an account to live on. Step 2: pick your plan. First-time members get {TRIAL_DAYS} days free.
+          </p>
+        </>
+      ) : (
+        <>
+          <h1 className="font-display text-3xl font-semibold text-foreground">Create account</h1>
+          <p className="mt-1 text-sm text-muted">
+            Free accounts save up to 10 decks and can play online. Premium adds unlimited decks, no ads and price alerts.
+          </p>
+        </>
+      )}
       {/* One tap with Google comes first; the age box sits above it because both ways need it. */}
       <label className="mt-6 flex items-start gap-2 text-sm text-foreground">
         <input
