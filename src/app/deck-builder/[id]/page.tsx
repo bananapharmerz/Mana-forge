@@ -10,7 +10,21 @@ import PremiumLockedPreview, { SampleValueChart } from "@/components/PremiumLock
 import { deckValueHistory } from "@/lib/prices";
 import DeckSnapshotsPanel from "@/components/DeckSnapshotsPanel";
 import OwnedVsNeeded from "@/components/OwnedVsNeeded";
-import { computeNeeds } from "@/lib/ownedList";
+import { computeNeeds, computeSharedShortages, type DeckNeedCard, type SharedShortage } from "@/lib/ownedList";
+
+// The cards a stored deck row needs, read straight from its JSON columns. A broken row counts as
+// empty rather than breaking the editor for the deck that's actually open.
+function deckNeedCards(o: { commanderData: string; partnerCommanderData: string | null; companionData: string | null; cards: string }): DeckNeedCard[] {
+  try {
+    const list = [o.commanderData, o.partnerCommanderData, o.companionData]
+      .filter((s): s is string => !!s)
+      .map((s) => JSON.parse(s) as DeckNeedCard);
+    const cards = JSON.parse(o.cards) as DeckNeedCard[];
+    return [...list, ...(Array.isArray(cards) ? cards : [])].filter((c) => !!c?.name);
+  } catch {
+    return [];
+  }
+}
 
 export default async function DeckBuilderEditPage({
   params,
@@ -52,6 +66,21 @@ export default async function DeckBuilderEditPage({
     .map((c) => ({ name: c.name, quantity: c.quantity, category: c.category }));
   const ownedResult = computeNeeds(needCards, ownedMap);
 
+  // Owned cards this deck shares with the member's other decks, where the decks together need more
+  // copies than are owned. One query for the other decks, only when there's an owned list at all.
+  let shared: SharedShortage[] = [];
+  if (ownedMap.size > 0) {
+    const others = await db.deck.findMany({
+      where: { ownerId: session.user.id, id: { not: row.id } },
+      select: { id: true, name: true, commanderData: true, partnerCommanderData: true, companionData: true, cards: true },
+    });
+    shared = computeSharedShortages(
+      { id: row.id, name: deck.name, cards: needCards },
+      others.map((o) => ({ id: o.id, name: o.name, cards: deckNeedCards(o) })),
+      ownedMap
+    );
+  }
+
   return (
     <>
       <DeckEditor initialDeck={deck} premium={premium} firstDeck={firstDeck} />
@@ -74,7 +103,7 @@ export default async function DeckBuilderEditPage({
       </section>
       <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
         <h2 className="mb-2 font-display text-2xl font-semibold text-foreground">Cards you own</h2>
-        <OwnedVsNeeded result={ownedResult} hasOwnedList={ownedMap.size > 0} />
+        <OwnedVsNeeded result={ownedResult} hasOwnedList={ownedMap.size > 0} shared={shared} premium={premium} />
       </section>
       <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
         <h2 className="mb-2 font-display text-2xl font-semibold text-foreground">Versions</h2>

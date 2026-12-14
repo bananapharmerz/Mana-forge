@@ -108,18 +108,7 @@ export interface NeedResult {
 // (nameKey -> quantity). Tokens and basic lands are excluded. Each deck is compared independently
 // against the full owned inventory — nothing is "reserved" across decks.
 export function computeNeeds(cards: DeckNeedCard[], owned: Map<string, number>): NeedResult {
-  const need = new Map<string, { name: string; qty: number }>();
-  for (const c of cards) {
-    if (!c?.name) continue;
-    if ((c.category ?? "") === "Tokens") continue;
-    if (isBasicLandName(c.name)) continue;
-    const key = cardNameKey(c.name);
-    if (!key) continue;
-    const q = Math.max(1, Math.floor(c.quantity ?? 1));
-    const e = need.get(key);
-    if (e) e.qty += q;
-    else need.set(key, { name: c.name, qty: q });
-  }
+  const need = needsByKey(cards);
 
   let neededCopies = 0;
   let ownedCopies = 0;
@@ -134,4 +123,59 @@ export function computeNeeds(cards: DeckNeedCard[], owned: Map<string, number>):
   }
   missing.sort((a, b) => a.name.localeCompare(b.name));
   return { neededNames: need.size, ownedNames, neededCopies, ownedCopies, missing };
+}
+
+// ---- Copies shared across the member's decks ------------------------------------------------
+
+// The copies a deck needs per card (tokens and basics skipped, matched by cardNameKey). Hoisted
+// function, so computeNeeds above uses the same rules.
+function needsByKey(cards: DeckNeedCard[]): Map<string, { name: string; qty: number }> {
+  const need = new Map<string, { name: string; qty: number }>();
+  for (const c of cards) {
+    if (!c?.name) continue;
+    if ((c.category ?? "") === "Tokens") continue;
+    if (isBasicLandName(c.name)) continue;
+    const key = cardNameKey(c.name);
+    if (!key) continue;
+    const q = Math.max(1, Math.floor(c.quantity ?? 1));
+    const e = need.get(key);
+    if (e) e.qty += q;
+    else need.set(key, { name: c.name, qty: q });
+  }
+  return need;
+}
+
+export interface SharedShortage {
+  name: string;
+  have: number; // copies owned
+  needTotal: number; // copies all the member's decks need together
+  decks: { id: string; name: string }[]; // every deck that uses it, this one first
+}
+
+// computeNeeds compares each deck on its own, so one owned Sol Ring looks like enough for three
+// decks. This finds the cards the member owns that this deck uses, where all their decks together
+// need more copies than they have: the real "what do I still need to buy" list.
+export function computeSharedShortages(
+  thisDeck: { id: string; name: string; cards: DeckNeedCard[] },
+  otherDecks: { id: string; name: string; cards: DeckNeedCard[] }[],
+  owned: Map<string, number>
+): SharedShortage[] {
+  const mine = needsByKey(thisDeck.cards);
+  const others = otherDecks.map((d) => ({ id: d.id, name: d.name, need: needsByKey(d.cards) }));
+  const out: SharedShortage[] = [];
+  for (const [key, v] of mine) {
+    const have = owned.get(key) ?? 0;
+    if (have <= 0) continue; // unowned cards already show under "Missing"
+    let needTotal = v.qty;
+    const decks = [{ id: thisDeck.id, name: thisDeck.name }];
+    for (const o of others) {
+      const n = o.need.get(key);
+      if (!n) continue;
+      needTotal += n.qty;
+      decks.push({ id: o.id, name: o.name });
+    }
+    if (decks.length > 1 && needTotal > have) out.push({ name: v.name, have, needTotal, decks });
+  }
+  out.sort((a, b) => b.decks.length - a.decks.length || a.name.localeCompare(b.name));
+  return out;
 }
