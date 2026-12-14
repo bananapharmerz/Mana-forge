@@ -16,13 +16,18 @@ export default function PartnerCardStack({
   partnerName,
   partnerImg,
   sizes = "(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 16vw",
+  cardNameInLink = false,
 }: {
   cardName: string;
   cardImg?: string;
   partnerName: string;
   partnerImg?: string;
   sizes?: string;
+  // True when the surrounding link already shows cardName as text, so its image gets alt=""
+  // and a screen reader reads the name once instead of twice. The partner keeps its alt.
+  cardNameInLink?: boolean;
 }) {
+  const altFor = (name: string) => (cardNameInLink && name === cardName ? "" : name);
   const [swapped, setSwapped] = useState(false);
   // The pointer has to rest on the back card for a moment before it comes forward, so sweeping
   // across a tile doesn't shuffle it. The two slots are fixed elements (only their images trade
@@ -56,7 +61,7 @@ export default function PartnerCardStack({
         >
           <Image
             src={back.img}
-            alt={back.name}
+            alt={altFor(back.name)}
             width={480}
             height={670}
             sizes={sizes}
@@ -68,7 +73,7 @@ export default function PartnerCardStack({
         {front.img ? (
           <Image
             src={front.img}
-            alt={front.name}
+            alt={altFor(front.name)}
             width={480}
             height={670}
             sizes={sizes}

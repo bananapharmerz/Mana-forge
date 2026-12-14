@@ -48,11 +48,14 @@ export default function CommanderCard({
             cardImg={img}
             partnerName={partnerName}
             partnerImg={partnerImg}
+            cardNameInLink
           />
         ) : img ? (
+          // alt="" because the name is already the link's text below; otherwise screen readers
+          // read every commander's name twice ("Tataru Taru Tataru Taru").
           <Image
             src={img}
-            alt={card.name}
+            alt=""
             fill
             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 16vw"
             className="object-cover"
