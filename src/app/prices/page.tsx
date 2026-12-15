@@ -195,13 +195,18 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
         <MoverList title="Up this week" rows={movers.up} up played={played} empty="No big rises this week." />
         <MoverList title="Down this week" rows={movers.down} up={false} played={played} empty="No big drops this week." />
         <div className="card-frame p-4">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Most valuable in {SITE.name} decks</h2>
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted" title="Each row is one printing, so a card can show up more than once (most valuable printing first)">Most valuable in {SITE.name} decks</h2>
           {valuable.length ? (
             <ol className="space-y-1.5 text-sm">
               {valuable.map((c, i) => (
                 <li key={c.scryfallId} className="flex items-center gap-2">
                   <span className="w-4 text-right text-[11px] text-muted">{i + 1}</span>
-                  <Link href={`/prices/card/${c.scryfallId}`} className="min-w-0 flex-1 truncate text-foreground hover:text-gold-bright hover:underline" title={c.setName ?? undefined}>{c.name}</Link>
+                  {/* Each row is a printing, so the same card can appear twice. The set has to be visible
+                      (a tooltip never shows on phones), or a $2,000 Sol Ring just looks like a bug. */}
+                  <span className="min-w-0 flex-1">
+                    <Link href={`/prices/card/${c.scryfallId}`} className="block truncate text-foreground hover:text-gold-bright hover:underline">{c.name}</Link>
+                    {c.setName && <span className="block truncate text-[11px] text-muted">{c.setName}</span>}
+                  </span>
                   <span className="font-mono text-gold-bright">{usd(c.usd ?? 0)}</span>
                 </li>
               ))}
