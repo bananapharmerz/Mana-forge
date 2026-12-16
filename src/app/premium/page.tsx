@@ -186,7 +186,8 @@ export default function PremiumPage() {
 
         <aside id="choose-plan" className="card-frame h-fit min-w-0 scroll-mt-20 p-5 lg:sticky lg:top-6">
           <h2 className="font-display text-2xl font-semibold text-foreground">{isPremium ? "Your plan" : "Choose a plan"}</h2>
-        {tier === undefined && status !== "unauthenticated" && (
+        {/* Only members we already know are signed in wait here; everyone else gets the trial button below. */}
+        {status === "authenticated" && tier === undefined && (
           <div className="mt-3">
             <div className="mb-3 grid grid-cols-2 gap-2" aria-hidden>
               {(Object.keys(PREMIUM_PLANS) as PremiumPlan[]).map((k) => (
@@ -206,7 +207,10 @@ export default function PremiumPage() {
           </div>
         )}
 
-        {status === "unauthenticated" && (
+        {/* Shown while the session is still loading too: most visitors are signed out, and on a slow
+            phone the trial button shouldn't be missing at the moment they decide. If the session turns
+            out to be signed in, the member view above replaces it. */}
+        {status !== "authenticated" && (
           <div className="mt-3">
             <div className="mb-4 grid grid-cols-2 gap-2">
               {(Object.keys(PREMIUM_PLANS) as PremiumPlan[]).map((k) => (

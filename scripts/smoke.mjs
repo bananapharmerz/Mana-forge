@@ -23,7 +23,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 // since the smoke test has no account. Keep them to headings and button labels that rarely change.
 const PAGES = [
   { path: "/", marker: "Free Commander deck builder" }, // the hero's eyebrow line; the h1 is split by a <span>
-  { path: "/premium", marker: "Choose a plan" },
+  { path: "/premium", marker: "Start your " }, // only the signed-out trial button has it, so it can't silently vanish
   { path: "/prices", marker: "Know what your cards are worth" },
   { path: "/commanders", marker: "card-frame" }, // the commander grid itself, not just the header
   { path: "/deck-builder", marker: "Deck builder" },
