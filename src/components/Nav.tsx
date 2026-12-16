@@ -17,8 +17,10 @@ type NavItem = { href: string; label: string; badge?: Badge };
 type NavSection = { header?: string; items: NavItem[] };
 type NavMenu = { label: string; sections: NavSection[]; shopGated?: boolean };
 
-// Standalone top-level link (not a dropdown). Profile is its own category; Premium is the gold CTA.
-const PROFILE: NavItem = { href: "/deck-builder", label: "Profile" };
+// Standalone top-level link (not a dropdown) to your own decks; Premium is the gold CTA.
+// It used to say "Profile", but it opens the deck builder (the public profile is /u/<name>,
+// settings are /account), so the label now says where it goes.
+const MY_DECKS: NavItem = { href: "/deck-builder", label: "My decks" };
 
 // The top nav, grouped into a few dropdown menus instead of one long row of tabs. Explore folds
 // in the whole discovery surface (commanders + public decks + spoilers) and carries sub-headers.
@@ -210,7 +212,7 @@ export default function Nav() {
     );
   };
 
-  const profileActive = itemActive(PROFILE.href);
+  const myDecksActive = itemActive(MY_DECKS.href);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
@@ -225,12 +227,12 @@ export default function Nav() {
         <nav ref={navRef} aria-label="Primary" className="hidden items-center gap-1 xl:flex">
           {renderMenu(menus[0])}
           <Link
-            href={PROFILE.href}
+            href={MY_DECKS.href}
             className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-              profileActive ? "bg-gold text-black" : "text-muted hover:bg-surface-raised hover:text-foreground"
+              myDecksActive ? "bg-gold text-black" : "text-muted hover:bg-surface-raised hover:text-foreground"
             }`}
           >
-            {PROFILE.label}
+            {MY_DECKS.label}
           </Link>
           {menus.slice(1).map(renderMenu)}
 
@@ -374,16 +376,16 @@ export default function Nav() {
               ))}
             </li>
 
-            {/* Profile standalone */}
+            {/* My decks standalone */}
             <li className="py-1">
               <Link
-                href={PROFILE.href}
+                href={MY_DECKS.href}
                 onClick={close}
                 className={`flex items-center rounded-md px-3 py-2.5 text-base font-medium ${
-                  profileActive ? "bg-gold text-black" : "text-foreground hover:bg-surface-raised"
+                  myDecksActive ? "bg-gold text-black" : "text-foreground hover:bg-surface-raised"
                 }`}
               >
-                {PROFILE.label}
+                {MY_DECKS.label}
               </Link>
             </li>
 
