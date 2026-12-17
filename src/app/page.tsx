@@ -73,19 +73,36 @@ const features = [
   },
 ];
 
+/** "newest 2 h ago" for a deck shared in the last 3 days, otherwise nothing. */
+function freshness(at: Date | undefined): string | undefined {
+  if (!at) return undefined;
+  const mins = Math.floor((Date.now() - at.getTime()) / 60000);
+  if (mins < 0 || mins >= 3 * 24 * 60) return undefined;
+  if (mins < 60) return mins < 2 ? "newest just now" : `newest ${mins} min ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `newest ${hours} h ago`;
+  const days = Math.floor(hours / 24);
+  return `newest ${days} day${days === 1 ? "" : "s"} ago`;
+}
+
 export default async function Home() {
   const session = await auth();
   const userId = session?.user?.id ?? null;
-  const [decks, members, mine] = await Promise.all([
+  const [decks, members, mine, newest] = await Promise.all([
     db.deck.count({ where: { isPublic: true } }).catch(() => 0),
     db.user.count().catch(() => 0),
     userId ? db.deck.count({ where: { ownerId: userId } }).catch(() => 0) : Promise.resolve(0),
+    db.deck.findFirst({ where: { isPublic: true }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }).catch(() => null),
   ]);
   const stats = [
     // Counts appear only once they're big enough to reassure; a tiny number puts people off.
-    ...(decks >= 100 ? [{ label: "Public decks", value: decks.toLocaleString() }] : []),
+    // A bare number says little, so it gets context: who made them, and how fresh the newest is.
+    // "Newest ... ago" only shows while it's under 3 days old; an old date would say the opposite.
+    ...(decks >= 100 ? [{ label: "Decks shared by players", value: decks.toLocaleString(), note: freshness(newest?.createdAt) }] : []),
     ...(members >= 250 ? [{ label: "Players", value: members.toLocaleString() }] : []),
   ];
+  // The ready-made deck row only shows for signed-out visitors and players with no decks yet.
+  const showStarters = (!userId || mine === 0) && decks > 0;
 
   // Live Forge Challenges, surfaced as a home-page notification instead of a top-nav tab.
   const challengeRows = await db.challenge
@@ -107,9 +124,9 @@ export default async function Home() {
     <>
       <ChallengeBanner challenges={liveChallenges} signedIn={!!userId} />
       {userId && mine > 0 && <WelcomeBack userId={userId} name={session?.user?.name} />}
-      <ForgeHero stats={stats} />
+      <ForgeHero stats={stats} starterDecks={showStarters} />
       <MobileStartBar />
-      {(!userId || mine === 0) && <StarterDecks signedIn={!!userId} title={userId ? "Your first deck is one click away" : undefined} />}
+      {showStarters && <StarterDecks signedIn={!!userId} title={userId ? "Your first deck is one click away" : undefined} />}
       <CommanderSpotlight />
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
         <h2 className="mb-6 font-display text-3xl font-semibold text-foreground">Everything in the forge</h2>

@@ -33,7 +33,8 @@ export default async function StarterDecks({ signedIn, title }: { signedIn: bool
     }
   };
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
+    // The hero's "Copy a ready-made deck" button jumps here.
+    <section id="starter-decks" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-10 sm:px-6">
       <div className="mb-4 flex flex-wrap items-end gap-2">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Start in one click</p>

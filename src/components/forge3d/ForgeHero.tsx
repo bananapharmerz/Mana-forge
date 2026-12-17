@@ -9,7 +9,14 @@ import ForgeEmberScene from "./ForgeEmberScene";
 // fading into the parchment site below. It used to be a floating 3D card in a mana vortex; Ember
 // says "forge" at a glance, shows up instantly (plain SVG and CSS) and is the same on every device.
 
-export default function ForgeHero({ stats }: { stats: { label: string; value: string }[] }) {
+export default function ForgeHero({
+  stats,
+  starterDecks = false,
+}: {
+  stats: { label: string; value: string; note?: string }[];
+  // True when the "ready-made deck" row sits right below, so the second button can jump to it.
+  starterDecks?: boolean;
+}) {
   const copy = useRef<HTMLDivElement>(null);
 
   // Parallax: the headline drifts up and fades a little slower than the page scrolls.
@@ -67,11 +74,13 @@ export default function ForgeHero({ stats }: { stats: { label: string; value: st
             >
               Start building, it&apos;s free
             </Link>
+            {/* New players get a second, different way in: copy a deck someone already built. */}
             <Link
-              href="/commanders"
+              href={starterDecks ? "#starter-decks" : "/commanders"}
+              data-track={starterDecks ? "hero: copy a ready-made deck" : undefined}
               className="rounded-lg border border-[#e0b252]/40 px-6 py-3 font-semibold text-[#f3e9cf] backdrop-blur-sm transition-colors hover:border-[#e0b252] hover:bg-[#e0b252]/10"
             >
-              Browse commanders
+              {starterDecks ? "Copy a ready-made deck" : "Browse commanders"}
             </Link>
           </div>
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-[#d8ccb0]/80">
@@ -88,6 +97,7 @@ export default function ForgeHero({ stats }: { stats: { label: string; value: st
                 <div key={s.label}>
                   <dt className="text-[11px] uppercase tracking-[0.2em] text-[#a99a78]">{s.label}</dt>
                   <dd className="font-display text-3xl font-semibold text-[#f3e9cf]">{s.value}</dd>
+                  {s.note && <dd className="text-xs text-[#a99a78]">{s.note}</dd>}
                 </div>
               ))}
             </dl>
