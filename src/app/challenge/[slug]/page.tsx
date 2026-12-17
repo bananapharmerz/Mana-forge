@@ -9,7 +9,7 @@ import SupporterBadge from "@/components/SupporterBadge";
 import ChallengeEnterForm from "@/components/ChallengeEnterForm";
 import ChallengeVoteButton from "@/components/ChallengeVoteButton";
 import { authorName } from "@/lib/author";
-import { challengePhase, fmtDate, idList, type ChallengePhase } from "@/lib/community";
+import { challengePhase, fmtDate, idList, resultsPending, timeLeft, type ChallengePhase } from "@/lib/community";
 import { SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +45,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
   const session = await auth();
   const uid = session?.user?.id;
   const phase = challengePhase(ch);
+  const pending = resultsPending(ch);
   const finalistIds = idList(ch.finalists);
 
   const decks = new Map(
@@ -111,7 +112,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
             {phase === "submitting" && (
               <div className="card-frame p-5">
                 <h2 className="mb-1 font-display text-2xl font-semibold text-foreground">Enter your deck</h2>
-                <p className="mb-4 text-sm text-muted">Entries close {fmtDate(ch.submitUntil)}.</p>
+                <p className="mb-4 text-sm text-muted">Entries close in {timeLeft(ch.submitUntil)} ({fmtDate(ch.submitUntil)}).</p>
                 {uid ? (
                   <ChallengeEnterForm challengeId={ch.id} decks={myDecks} current={myEntry ? { deckId: myEntry.deckId, note: myEntry.note ?? "" } : null} />
                 ) : (
@@ -124,7 +125,9 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
             )}
             {phase === "judging" && (
               <div className="card-frame p-5 text-sm text-muted">
-                Entries are closed. The finalists are being picked; then everyone gets to vote until {fmtDate(ch.voteUntil)}.
+                {pending
+                  ? "Entries are closed and the results are coming soon. The finalists and the winner will show up right here."
+                  : `Entries are closed. The finalists are being picked; then everyone gets to vote until ${fmtDate(ch.voteUntil)}.`}
               </div>
             )}
             {(phase === "voting" || phase === "done") && (
@@ -132,7 +135,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
                 <h2 className="mb-1 font-display text-2xl font-semibold text-foreground">{phase === "voting" ? "Vote for your favourite" : "Final results"}</h2>
                 <p className="mb-4 text-sm text-muted">
                   {phase === "voting"
-                    ? `Voting closes ${fmtDate(ch.voteUntil)}. One vote per account; you can't vote for your own deck. Votes stay hidden until the end.`
+                    ? `Voting closes in ${timeLeft(ch.voteUntil)} (${fmtDate(ch.voteUntil)}). One vote per account; you can't vote for your own deck. Votes stay hidden until the end.`
                     : `Voting closed ${fmtDate(ch.voteUntil)}.`}
                 </p>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -162,7 +165,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
             <div className="card-frame p-4 text-sm">
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Key dates</h3>
               <p className="text-foreground">Entries close: {fmtDate(ch.submitUntil)}</p>
-              <p className="text-foreground">Voting closes: {fmtDate(ch.voteUntil)}</p>
+              <p className="text-foreground">{pending ? "Results: coming soon" : `Voting ${phase === "done" ? "closed" : "closes"}: ${fmtDate(ch.voteUntil)}`}</p>
             </div>
             <div className="card-frame p-4 text-sm text-foreground">
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Rules</h3>

@@ -41,6 +41,23 @@ export function challengePhase(c: { submitUntil: Date; voteUntil: Date; finalist
   return "done";
 }
 
+// True when the voting date has passed but the challenge is still waiting on finalists. The pages
+// then say "results coming soon" instead of printing a past date as if it were still ahead.
+export function resultsPending(c: { submitUntil: Date; voteUntil: Date; finalists: string | null }, now = Date.now()): boolean {
+  return challengePhase(c, now) === "judging" && now >= c.voteUntil.getTime();
+}
+
+// "3 days 4 h", "5 h", "less than an hour": a deadline reads faster as time left than as a date.
+// Rendered on the server, so it's right when the page loads (no ticking timer needed).
+export function timeLeft(until: Date, now = Date.now()): string {
+  const hours = Math.floor((until.getTime() - now) / 3_600_000);
+  if (hours < 1) return "less than an hour";
+  const days = Math.floor(hours / 24);
+  const h = hours % 24;
+  if (!days) return `${h} h`;
+  return `${days} day${days === 1 ? "" : "s"}${h ? ` ${h} h` : ""}`;
+}
+
 export const fmtDate = (d: Date) => d.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " UTC";
 export const fmtDay = (d: Date) => d.toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" });
 

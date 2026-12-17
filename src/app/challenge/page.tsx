@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import PageHeader from "@/components/PageHeader";
-import { challengePhase, fmtDay } from "@/lib/community";
+import { challengePhase, fmtDay, resultsPending, timeLeft, type ChallengePhase } from "@/lib/community";
 import { SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +13,15 @@ export const metadata: Metadata = {
 };
 
 const LABEL = { submitting: "Entries open", judging: "Picking finalists", voting: "Voting now", done: "Finished" } as const;
+
+// The one-line "where is it at" under each card. Never prints a past date as if it were still
+// coming: once voting should have ended but no finalists are in, it says results are on the way.
+function when(c: { submitUntil: Date; voteUntil: Date; finalists: string | null }, phase: ChallengePhase): string {
+  if (phase === "submitting") return `entries close in ${timeLeft(c.submitUntil)}`;
+  if (phase === "voting") return `voting closes in ${timeLeft(c.voteUntil)}`;
+  if (phase === "done") return `voting closed ${fmtDay(c.voteUntil)}`;
+  return resultsPending(c) ? "results coming soon" : `voting closes ${fmtDay(c.voteUntil)}`;
+}
 
 export default async function ChallengeIndexPage() {
   const all = await db.challenge.findMany({ orderBy: { submitUntil: "desc" }, take: 24, include: { _count: { select: { entries: true } } } });
@@ -27,7 +36,7 @@ export default async function ChallengeIndexPage() {
         <h2 className="mt-2 font-display text-xl font-semibold text-foreground">{c.title}</h2>
         <p className="mt-1 line-clamp-2 text-sm text-muted">{c.theme}</p>
         <p className="mt-2 text-xs text-muted">
-          {c._count.entries} entr{c._count.entries === 1 ? "y" : "ies"} · {phase === "submitting" ? `entries close ${fmtDay(c.submitUntil)}` : `voting ${phase === "done" ? "closed" : "closes"} ${fmtDay(c.voteUntil)}`}
+          {c._count.entries} entr{c._count.entries === 1 ? "y" : "ies"} · {when(c, phase)}
         </p>
       </Link>
     );
