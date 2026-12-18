@@ -49,8 +49,9 @@ export default async function StarterDecks({ signedIn, title }: { signedIn: bool
             <div key={d.id} className="card-frame group relative flex flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:border-gold hover:shadow-[0_12px_30px_-18px_rgba(124,88,20,0.6)]">
               <div className="aspect-[5/4] overflow-hidden bg-surface-raised">
                 {img ? (
+                  // The commander's card is content (it's what the deck is built around), so screen readers get its name.
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={img} alt="" className="h-full w-full object-cover object-top transition-transform group-hover:scale-105" loading="lazy" />
+                  <img src={img} alt={d.commanderName} className="h-full w-full object-cover object-top transition-transform group-hover:scale-105" loading="lazy" />
                 ) : null}
               </div>
               <div className="flex flex-1 flex-col gap-1 p-3">

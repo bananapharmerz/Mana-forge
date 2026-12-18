@@ -7,6 +7,8 @@ import { listOpenRooms } from "@/lib/gameRooms";
 // cards moved this week, new decks for the commanders you play, and tables open right now — so
 // every visit starts with something that's yours, not the same intro again.
 export default async function WelcomeBack({ userId, name }: { userId: string; name?: string | null }) {
+  // A server component renders once per request, so "now" can't drift between renders here.
+  // eslint-disable-next-line react-hooks/purity
   const week = new Date(Date.now() - 7 * 86400000);
   const [last, myCommanders, watches] = await Promise.all([
     db.deck.findFirst({ where: { ownerId: userId }, orderBy: { updatedAt: "desc" }, select: { id: true, name: true, commanderName: true, commanderData: true, updatedAt: true } }),
@@ -46,7 +48,7 @@ export default async function WelcomeBack({ userId, name }: { userId: string; na
         <div className="flex items-center gap-3">
           {img ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={img} alt="" className="h-20 w-14 rounded object-cover object-top" />
+            <img src={img} alt={last.commanderName} className="h-20 w-14 rounded object-cover object-top" />
           ) : null}
           <div>
             <p className="text-xs uppercase tracking-[0.2em] text-gold">Welcome back{first ? `, ${first}` : ""}</p>

@@ -34,7 +34,8 @@
   --surface-raised: #f0e9d6;
   --border: #ddd0ac;
   --foreground: #2b2416;
-  --muted: #766c53;
+  /* A touch darker than #766c53, which was 4.29:1 on surface-raised; now 4.55:1 there, 5:1 on the background. */
+  --muted: #72684f;
   --gold: #b5872a;
   --gold-bright: #7c5814;
   /* Darker ember for light pages: 5:1 on the background (4.6:1 on raised surfaces), white text on it 5.5:1. */

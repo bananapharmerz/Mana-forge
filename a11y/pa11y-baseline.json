@@ -1,0 +1,66 @@
+{
+  "checkedAt": "2026-12-18T09:27:34.165Z",
+  "site": "https://manaforgehub.com",
+  "standard": "WCAG2AA",
+  "theme": "dark (the default)",
+  "pages": {
+    "/": [
+      {
+        "code": "WCAG2AA.Principle3.Guideline3_2.3_2_2.H32.2",
+        "selector": "html > body > header > div > nav > div:nth-child(6) > form",
+        "message": "This form does not contain a submit button, which creates issues for those who cannot submit the form using the keyboard. Submit buttons are INPUT elements with type attribute \"submit\" or \"image\", or BUTTON elements with type \"submit\" or omitted/invalid."
+      },
+      {
+        "code": "WCAG2AA.Principle2.Guideline2_4.2_4_1.H64.1",
+        "selector": "html > body > iframe",
+        "message": "Iframe element requires a non-empty title attribute that identifies the frame."
+      }
+    ],
+    "/commanders": [
+      {
+        "code": "WCAG2AA.Principle3.Guideline3_2.3_2_2.H32.2",
+        "selector": "html > body > header > div > nav > div:nth-child(6) > form",
+        "message": "This form does not contain a submit button, which creates issues for those who cannot submit the form using the keyboard. Submit buttons are INPUT elements with type attribute \"submit\" or \"image\", or BUTTON elements with type \"submit\" or omitted/invalid."
+      },
+      {
+        "code": "WCAG2AA.Principle4.Guideline4_1.4_1_2.H91.InputText.Name",
+        "selector": "#main > div > div > form > input",
+        "message": "This textinput element does not have a name available to an accessibility API. Valid names are: label element, title , aria-label , aria-labelledby ."
+      },
+      {
+        "code": "WCAG2AA.Principle1.Guideline1_3.1_3_1.F68",
+        "selector": "#main > div > div > form > input",
+        "message": "This form field should be labelled in some way. Use the label element (either with a \"for\" attribute or wrapped around the form field), or \"title\", \"aria-label\" or \"aria-labelledby\" attributes as appropriate."
+      },
+      {
+        "code": "WCAG2AA.Principle2.Guideline2_4.2_4_1.H64.1",
+        "selector": "html > body > iframe",
+        "message": "Iframe element requires a non-empty title attribute that identifies the frame."
+      }
+    ],
+    "/prices": [
+      {
+        "code": "WCAG2AA.Principle3.Guideline3_2.3_2_2.H32.2",
+        "selector": "html > body > header > div > nav > div:nth-child(6) > form",
+        "message": "This form does not contain a submit button, which creates issues for those who cannot submit the form using the keyboard. Submit buttons are INPUT elements with type attribute \"submit\" or \"image\", or BUTTON elements with type \"submit\" or omitted/invalid."
+      },
+      {
+        "code": "WCAG2AA.Principle2.Guideline2_4.2_4_1.H64.1",
+        "selector": "html > body > iframe",
+        "message": "Iframe element requires a non-empty title attribute that identifies the frame."
+      }
+    ],
+    "/premium": [
+      {
+        "code": "WCAG2AA.Principle3.Guideline3_2.3_2_2.H32.2",
+        "selector": "html > body > header > div > nav > div:nth-child(6) > form",
+        "message": "This form does not contain a submit button, which creates issues for those who cannot submit the form using the keyboard. Submit buttons are INPUT elements with type attribute \"submit\" or \"image\", or BUTTON elements with type \"submit\" or omitted/invalid."
+      },
+      {
+        "code": "WCAG2AA.Principle2.Guideline2_4.2_4_1.H64.1",
+        "selector": "html > body > iframe",
+        "message": "Iframe element requires a non-empty title attribute that identifies the frame."
+      }
+    ]
+  }
+}
