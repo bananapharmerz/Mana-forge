@@ -13,20 +13,52 @@ export interface SpellbookCombo {
   produces: string[]; // what the combo does, e.g. ["Infinite lifeloss"]
 }
 
+// A combo of exactly two cards, both already in the deck: the kind the bracket rules care about.
+export interface TwoCardCombo {
+  pieces: [string, string];
+  produces: string[];
+  url: string; // the combo's own page on Commander Spellbook
+}
+
+export interface DeckCombos {
+  almost: SpellbookCombo[];
+  twoCard: TwoCardCombo[] | null; // null = Spellbook didn't answer, so we can't say "none"
+}
+
 interface SbUse {
   card?: { name?: unknown };
+  quantity?: unknown;
 }
 interface SbFeature {
   feature?: { name?: unknown };
 }
 interface SbVariant {
+  id?: unknown;
   uses?: SbUse[];
+  requires?: unknown[]; // extra pieces described in words, like "any sacrifice outlet"
   produces?: SbFeature[];
 }
 
 const norm = (s: string) => s.toLowerCase().trim();
 
-export async function findAlmostCombos(commanders: string[], cards: string[]): Promise<SpellbookCombo[]> {
+function completeTwoCardCombos(variants: SbVariant[]): TwoCardCombo[] {
+  const out: TwoCardCombo[] = [];
+  for (const v of variants) {
+    const uses = v.uses ?? [];
+    // Exactly two cards, one copy of each, and nothing else needed.
+    if (uses.length !== 2 || (v.requires ?? []).length > 0 || typeof v.id !== "string") continue;
+    if (uses.some((u) => typeof u.quantity === "number" && u.quantity > 1)) continue;
+    const [a, b] = uses.map((u) => u.card?.name);
+    if (typeof a !== "string" || typeof b !== "string") continue;
+    const produces = (v.produces ?? []).map((p) => p?.feature?.name).filter((n): n is string => typeof n === "string");
+    out.push({ pieces: [a, b], produces, url: `https://commanderspellbook.com/combo/${encodeURIComponent(v.id)}/` });
+  }
+  return out;
+}
+
+// One Spellbook call answers both questions: which combos are nearly there, and which two-card
+// combos the deck already holds.
+export async function findDeckCombos(commanders: string[], cards: string[]): Promise<DeckCombos> {
   try {
     const body = {
       commanders: commanders.map((card) => ({ card, quantity: 1 })),
@@ -39,8 +71,8 @@ export async function findAlmostCombos(commanders: string[], cards: string[]): P
       signal: AbortSignal.timeout(8000),
       next: { revalidate: 3600 },
     });
-    if (!res.ok) return [];
-    const data = (await res.json()) as { results?: { almostIncluded?: SbVariant[] } };
+    if (!res.ok) return { almost: [], twoCard: null };
+    const data = (await res.json()) as { results?: { included?: SbVariant[]; almostIncluded?: SbVariant[] } };
     const have = new Set([...commanders, ...cards].map(norm));
 
     const out: SpellbookCombo[] = [];
@@ -57,8 +89,9 @@ export async function findAlmostCombos(commanders: string[], cards: string[]): P
         .filter((n): n is string => !!n);
       out.push({ missing, have: present, produces });
     }
-    return out;
+    const included = data?.results?.included;
+    return { almost: out, twoCard: included ? completeTwoCardCombos(included) : null };
   } catch {
-    return [];
+    return { almost: [], twoCard: null };
   }
 }

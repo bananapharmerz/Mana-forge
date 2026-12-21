@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BRACKET_LISTS_UPDATED, EXTRA_TURNS, MASS_LAND_DENIAL } from "@/lib/bracketLists";
+import type { TwoCardCombo } from "@/components/DeckBuddy";
 
 // Wizards' article on the Commander Brackets and the Game Changers list.
 const BRACKETS_ARTICLE = "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-february-9-2026";
@@ -57,10 +58,51 @@ function CardList({ label, names }: { label: string; names: string[] }) {
   );
 }
 
+const COMBOS_SHOWN = 6; // a combo-heavy deck can hold dozens; the count still says how many
+
+function ComboList({ combos }: { combos: TwoCardCombo[] }) {
+  if (combos.length === 0) return null;
+  return (
+    <div className="mt-2">
+      <p className="text-[11px] font-semibold text-muted">
+        Two-card combos <span className="text-gold-bright">{combos.length}</span>
+      </p>
+      <ul className="space-y-0.5">
+        {combos.slice(0, COMBOS_SHOWN).map((c) => (
+          <li key={c.url} className="text-xs">
+            <a
+              href={c.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={c.produces.join(", ")}
+              className="text-gold-bright underline-offset-2 hover:underline"
+            >
+              {c.pieces.join(" + ")}
+            </a>
+          </li>
+        ))}
+      </ul>
+      {combos.length > COMBOS_SHOWN && (
+        <p className="mt-0.5 text-[10px] text-muted">and {combos.length - COMBOS_SHOWN} more</p>
+      )}
+      <p className="mt-1 text-[10px] leading-snug text-muted">
+        Wizards&apos; bracket rules limit two-card combos in the lower brackets, so talk these over before you play. Combos
+        from{" "}
+        <a href="https://commanderspellbook.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-gold-bright">
+          Commander Spellbook
+        </a>
+        .
+      </p>
+    </div>
+  );
+}
+
 // A free "Estimated bracket" badge, worked out in the browser from the deck already on the page.
 // It lists exactly which cards set the bracket so players can argue about the right thing.
 // It's a conversation starter for "what bracket is your deck?", not a rating.
-export default function GameChangersPanel({ cards }: { cards: string[] }) {
+// `combos` (deck editor only) are the two-card combos Commander Spellbook found; without them the
+// panel shows the other three checks as before.
+export default function GameChangersPanel({ cards, combos }: { cards: string[]; combos?: TwoCardCombo[] | null }) {
   const [list, setList] = useState<Set<string> | null>(null);
   useEffect(() => {
     let live = true;
@@ -78,6 +120,10 @@ export default function GameChangersPanel({ cards }: { cards: string[] }) {
   const mld = unique.filter((c) => inList(c, MLD));
   const turns = unique.filter((c) => inList(c, TURNS));
   const est = estimate(gc.length, mld.length, turns.length);
+  // Re-check against the deck as it is now, so a combo disappears the moment a piece is cut.
+  const fronts = new Set(unique.map((c) => c.toLowerCase().split(" // ")[0]));
+  const twoCard = (combos ?? []).filter((c) => c.pieces.every((p) => fronts.has(p.toLowerCase().split(" // ")[0])));
+  const onlyCombos = twoCard.length > 0 && gc.length + mld.length + turns.length === 0;
 
   return (
     <div className="card-frame mt-4 p-4">
@@ -85,13 +131,16 @@ export default function GameChangersPanel({ cards }: { cards: string[] }) {
         Estimated bracket (unofficial)
         <span className="rounded border border-current px-2 py-0.5 text-sm text-gold-bright">{est.badge}</span>
       </h3>
-      <p className="text-sm text-foreground">{est.text}</p>
+      <p className="text-sm text-foreground">
+        {onlyCombos ? "No restricted cards found, but the two-card combos below can push the deck higher." : est.text}
+      </p>
       <CardList label="Game Changers" names={gc} />
       <CardList label="Mass land denial" names={mld} />
       <CardList label="Extra turns" names={turns} />
+      <ComboList combos={twoCard} />
       <p className="mt-3 text-[10px] leading-snug text-muted">
-        Unofficial estimate, not made or endorsed by Wizards of the Coast. Checks Game Changers, mass land denial and
-        extra turns only, not combos or tutors. Lists updated {BRACKET_LISTS_UPDATED}.{" "}
+        Unofficial estimate, not made or endorsed by Wizards of the Coast. The number comes from Game Changers, mass
+        land denial and extra turns only, not combos or tutors. Lists updated {BRACKET_LISTS_UPDATED}.{" "}
         <a href={BRACKETS_ARTICLE} target="_blank" rel="noopener noreferrer" className="underline hover:text-gold-bright">
           How brackets work
         </a>

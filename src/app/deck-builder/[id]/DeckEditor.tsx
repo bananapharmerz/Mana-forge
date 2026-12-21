@@ -14,7 +14,7 @@ import PartnerCardStack from "@/components/PartnerCardStack";
 import DeckValuePanel from "@/components/DeckValuePanel";
 import GameChangersPanel from "@/components/GameChangersPanel";
 import OpeningHandOdds from "@/components/OpeningHandOdds";
-import DeckBuddy from "@/components/DeckBuddy";
+import DeckBuddy, { type TwoCardCombo } from "@/components/DeckBuddy";
 import { useLivePrices } from "@/components/useLivePrices";
 import { currentPrice, deckValue, signedPct, weekChange } from "@/lib/livePrice";
 import {
@@ -86,6 +86,8 @@ export default function DeckEditor({
   const [showPartnerSearch, setShowPartnerSearch] = useState(false);
   const [showCompanionSearch, setShowCompanionSearch] = useState(false);
   const [partnerBusy, setPartnerBusy] = useState(false);
+  // Found by Ember's picks, shown in the bracket panel.
+  const [twoCardCombos, setTwoCardCombos] = useState<TwoCardCombo[] | null>(null);
   // Unlike Companion (any deck can carry one), a partner commander only makes sense if the
   // current commander actually has a second-commander mechanic — Partner, Partner with X,
   // Friends forever, Choose a Background, or Doctor's companion. Checked once per commander.
@@ -562,9 +564,13 @@ export default function DeckEditor({
             commander={deck.commander?.name}
             have={[deck.partner, deck.companion, ...deck.cards].flatMap((c) => (c ? [c.name] : []))}
             onAdd={addCard}
+            onTwoCardCombos={setTwoCardCombos}
           />
 
-          <GameChangersPanel cards={[deck.commander, deck.partner, ...deck.cards].flatMap((c) => (c ? [c.name] : []))} />
+          <GameChangersPanel
+            cards={[deck.commander, deck.partner, ...deck.cards].flatMap((c) => (c ? [c.name] : []))}
+            combos={twoCardCombos}
+          />
 
           <OpeningHandOdds cards={deck.cards} locked={!!guest || !premium} />
 

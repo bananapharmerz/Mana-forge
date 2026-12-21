@@ -7,7 +7,7 @@ import {
 } from "./edhrec";
 import { getCardsByNames, cardImage, cardPriceUsd, type ScryfallCard } from "./scryfall";
 import { getGameChangers } from "./gameChangers";
-import { findAlmostCombos } from "./commanderSpellbook";
+import { findDeckCombos, type TwoCardCombo } from "./commanderSpellbook";
 
 // The Deck Doctor "build buddy": given a commander and the cards already in the deck, it surfaces
 // (1) combos the deck has nearly assembled — the missing piece, and what the combo does — and
@@ -37,6 +37,7 @@ export interface DeckAdvice {
   commander: string;
   combos: ComboSuggestion[];
   synergy: AdvisorPick[];
+  twoCardCombos: TwoCardCombo[] | null; // already in the deck, for the bracket panel; null = unknown
 }
 
 export interface AdviseOptions {
@@ -48,9 +49,9 @@ const playRate = (c: EdhrecCardView) => (c.potential_decks > 0 ? c.num_decks / c
 const norm = (s: string) => s.toLowerCase().trim();
 
 export async function adviseDeck(commanderName: string, opts: AdviseOptions): Promise<DeckAdvice | null> {
-  const [data, spellbook, gc] = await Promise.all([
+  const [data, { almost: spellbook, twoCard }, gc] = await Promise.all([
     getEdhrecCommanderData(commanderName),
-    findAlmostCombos([commanderName], opts.have),
+    findDeckCombos([commanderName], opts.have),
     getGameChangers(),
   ]);
 
@@ -144,6 +145,6 @@ export async function adviseDeck(commanderName: string, opts: AdviseOptions): Pr
     if (synergy.length >= 10) break;
   }
 
-  if (!data && combos.length === 0) return null;
-  return { commander: commanderName, combos, synergy };
+  if (!data && combos.length === 0 && !twoCard?.length) return null;
+  return { commander: commanderName, combos, synergy, twoCardCombos: twoCard };
 }

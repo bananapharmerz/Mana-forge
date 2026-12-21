@@ -20,7 +20,13 @@ type AdvisorPick = {
   playRatePct: number;
   gameChanger: boolean;
 };
-type DeckAdvice = { commander: string; combos: ComboSuggestion[]; synergy: AdvisorPick[] };
+export type TwoCardCombo = { pieces: [string, string]; produces: string[]; url: string };
+type DeckAdvice = {
+  commander: string;
+  combos: ComboSuggestion[];
+  synergy: AdvisorPick[];
+  twoCardCombos: TwoCardCombo[] | null;
+};
 
 const money = (n: number | null) => (n == null ? "—" : `$${n.toFixed(2)}`);
 
@@ -34,10 +40,14 @@ export default function DeckBuddy({
   commander,
   have,
   onAdd,
+  onTwoCardCombos,
 }: {
   commander?: string;
   have: string[];
   onAdd: (name: string) => void;
+  // Two-card combos the deck already holds come back with the same answer; the bracket panel
+  // shows them, so it never has to ask Commander Spellbook itself. null = no answer this time.
+  onTwoCardCombos?: (combos: TwoCardCombo[] | null) => void;
 }) {
   const [advice, setAdvice] = useState<DeckAdvice | null>(null);
   const [loading, setLoading] = useState(false);
@@ -72,11 +82,16 @@ export default function DeckBuddy({
         if (!res.ok) {
           setError(data?.error ?? "Couldn't get recommendations.");
           setAdvice(null);
+          onTwoCardCombos?.(null);
         } else {
           setAdvice(data as DeckAdvice);
+          onTwoCardCombos?.((data as DeckAdvice).twoCardCombos ?? null);
         }
       } catch {
-        if (!cancelled) setError("Couldn't reach Ember — try again.");
+        if (!cancelled) {
+          setError("Couldn't reach Ember — try again.");
+          onTwoCardCombos?.(null);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
