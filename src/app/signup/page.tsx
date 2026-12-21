@@ -91,7 +91,7 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="forge-band relative flex min-h-[calc(100vh-9rem)] items-start justify-center px-4 py-14 sm:items-center">
+    <div className="forge-band relative flex min-h-[calc(100vh-9rem)] supports-[height:100dvh]:min-h-[calc(100dvh-9rem)] items-start justify-center px-4 py-14 sm:items-center">
       <div className="relative w-full max-w-sm rounded-2xl border border-[#3a2f1c] bg-surface px-6 py-8 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] sm:px-8">
       <Link href="/" className="mb-5 inline-flex items-center gap-1 text-xs font-semibold text-gold-bright hover:underline">
         ← Browse Mana Forge free

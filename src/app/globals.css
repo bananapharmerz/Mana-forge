@@ -508,3 +508,15 @@ body {
   .arena-hand-card { transition: none; animation: none; }
   .arena-hand-card:hover { transform: rotate(var(--rot, 0deg)) translateY(var(--ty, 0px)); box-shadow: 0 0 18px rgba(224, 178, 82, 0.55); }
 }
+
+/* Safari on iPhone zooms the whole page in when you tap a field with text smaller than 16px, and
+   doesn't zoom back out. So on phones every field you type or pick in gets 16px. Outside any layer
+   on purpose: it has to win over the text-xs / text-sm classes on the fields themselves. Tick
+   boxes, sliders and file pickers never trigger the zoom, and text-2xl fields are already bigger. */
+@media (max-width: 639.98px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [class*="text-2xl"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

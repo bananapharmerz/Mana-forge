@@ -1128,7 +1128,7 @@ export default function PlayRoomPage({
   return (
     <div
       ref={boardShellRef}
-      className="relative mx-auto flex h-[calc(100vh-57px)] max-w-[1600px] flex-col overflow-hidden bg-background px-3 py-3 sm:px-4"
+      className="relative mx-auto flex h-[calc(100vh-57px)] supports-[height:100dvh]:h-[calc(100dvh-57px)] max-w-[1600px] flex-col overflow-hidden bg-background px-3 py-3 sm:px-4"
     >
       <div className="mb-2 flex shrink-0 items-center justify-between">
         <h1 className="text-lg font-bold text-foreground">

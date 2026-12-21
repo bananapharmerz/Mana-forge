@@ -45,7 +45,7 @@ function TargetEditor({ row, onDone }: { row: WatchRow; onDone: (msg: string, ok
         inputMode="decimal"
         placeholder="target"
         aria-label={`Target price for ${row.name}`}
-        className="w-16 rounded border border-border bg-surface px-1.5 py-1 text-xs text-foreground focus:border-gold focus:outline-none"
+        className="w-20 sm:w-16 rounded border border-border bg-surface px-1.5 py-1 text-xs text-foreground focus:border-gold focus:outline-none"
       />
       <button disabled={pending} className="rounded border border-border px-1.5 py-1 text-[11px] text-muted hover:border-gold hover:text-foreground disabled:opacity-50">
         Set
