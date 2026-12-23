@@ -48,7 +48,8 @@ function SetCard({ set }: { set: ScryfallSet }) {
       <div className="min-w-0 flex-1">
         <div className="truncate font-semibold text-foreground group-hover:text-gold-bright">{set.name}</div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
-          <span className={s.upcoming ? "font-semibold text-gold-bright" : ""}>{s.label}</span>
+          {/* Upcoming sets get the 'fresh' teal so the label doesn't look like a gold link or button. */}
+          <span className={s.upcoming ? "font-semibold text-fresh" : ""}>{s.label}</span>
           <span aria-hidden>·</span>
           <span className="uppercase">{set.code}</span>
           {set.card_count > 0 && (
@@ -64,10 +65,14 @@ function SetCard({ set }: { set: ScryfallSet }) {
   );
 }
 
+// Same test as status() above. Kept outside the component so the "now" read happens in a plain
+// helper (the React purity lint rule flags Date.now() called directly in a component body).
+function isUpcoming(s: ScryfallSet): boolean {
+  return !s.released_at || new Date(s.released_at + "T00:00:00Z").getTime() > Date.now();
+}
+
 export default async function SpoilersPage() {
   const sets = await getSpoilerSets();
-  const now = Date.now();
-  const isUpcoming = (s: ScryfallSet) => !s.released_at || new Date(s.released_at + "T00:00:00Z").getTime() > now;
   const upcoming = sets.filter(isUpcoming);
   const recent = sets.filter((s) => !isUpcoming(s));
 
@@ -84,7 +89,7 @@ export default async function SpoilersPage() {
           <>
             {upcoming.length > 0 && (
               <section className="mb-10">
-                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-gold-bright">Spoiling now & upcoming</h2>
+                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-fresh">Spoiling now & upcoming</h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {upcoming.map((s) => (
                     <SetCard key={s.code} set={s} />

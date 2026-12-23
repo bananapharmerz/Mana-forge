@@ -18,6 +18,10 @@
   /* Up/down (gains/losses, success/error) — lighter on dark so they pass WCAG contrast. */
   --up: #3fcf5f;
   --down: #ff6d76;
+  /* 'Fresh' teal, only for New / Spoiler labels, so gold stays the one colour that means "click me"
+     and Premium keeps its ember. Never use it on buttons. 9.3:1 on the surface; dark text on it 10:1. */
+  --fresh: #5fc9c3;
+  --fresh-fg: #0b1a19;
 
   --mana-w: #f8f6d8;
   --mana-u: #0e68ab;
@@ -42,6 +46,9 @@
   --premium-fg: #ffffff;
   --up: #0a6e2e;
   --down: #c01616;
+  /* Darker teal for light pages: 5.9:1 on the surface (5.4:1 on the background), white text on it 6:1. */
+  --fresh: #0f6f6a;
+  --fresh-fg: #ffffff;
 }
 
 @theme inline {
@@ -57,6 +64,8 @@
   --color-premium-fg: var(--premium-fg);
   --color-up: var(--up);
   --color-down: var(--down);
+  --color-fresh: var(--fresh);
+  --color-fresh-fg: var(--fresh-fg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-cormorant), Georgia, "Times New Roman", serif;

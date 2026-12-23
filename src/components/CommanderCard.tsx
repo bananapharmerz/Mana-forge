@@ -38,7 +38,7 @@ export default function CommanderCard({
         />
         {/* Top-left, opposite the select button. One plain word, so it reads at a glance. */}
         {isNew && (
-          <span className="absolute left-1.5 top-1.5 z-10 rounded-full bg-up px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-black shadow-sm">
+          <span className="absolute left-1.5 top-1.5 z-10 rounded-full bg-fresh px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-fresh-fg shadow-sm">
             New<span className="sr-only"> commander from the latest set</span>
           </span>
         )}
