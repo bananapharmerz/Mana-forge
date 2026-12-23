@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { IMPORT_PREFILL_KEY } from "@/lib/decklistParse";
 import { readDecklist, type ImportedDeck } from "@/app/actions/importDeck";
 import { importGuestDeck } from "@/app/actions/decks";
 import { GUEST_DECK_ID, loadGuestDeck, saveGuestDeck } from "@/lib/guestDeck";
@@ -24,6 +25,20 @@ export default function ImportDeckPanel({ signedIn }: { signedIn: boolean }) {
   const [choices, setChoices] = useState<string[] | null>(null);
   const [pick, setPick] = useState("");
   const [ready, setReady] = useState<{ deck: ImportedDeck; notFound: string[]; total: number } | null>(null);
+
+  // The bracket checker hands its list over here so players don't have to paste it twice.
+  // Read once and cleared, so a reload later starts empty again.
+  useEffect(() => {
+    let text: string | null = null;
+    try {
+      text = sessionStorage.getItem(IMPORT_PREFILL_KEY);
+      sessionStorage.removeItem(IMPORT_PREFILL_KEY);
+    } catch {
+      // Storage blocked (private mode, strict settings): the box just starts empty.
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring a handed-over list once, after mount
+    if (text) setInput(text);
+  }, []);
 
   async function open(deck: ImportedDeck) {
     setBusy(true);

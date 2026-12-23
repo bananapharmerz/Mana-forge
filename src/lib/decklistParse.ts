@@ -19,6 +19,9 @@ export interface ParsedList {
 export const MAX_IMPORT_CHARS = 30_000;
 export const MAX_IMPORT_LINES = 400;
 
+// sessionStorage key the bracket checker uses to hand a pasted list to the import page.
+export const IMPORT_PREFILL_KEY = "mf:import-prefill";
+
 const SKIP_HEADERS = /^(?:\/\/\s*)?(sideboard|side board|maybeboard|maybe board|maybe|considering|tokens?|acquireboard|wishlist)$/i;
 const COMMANDER_HEADER = /^(?:\/\/\s*)?(commanders?|command zone)$/i;
 const COMPANION_HEADER = /^(?:\/\/\s*)?companions?$/i;

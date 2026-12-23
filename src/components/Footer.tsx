@@ -43,6 +43,7 @@ export default function Footer() {
           { href: "/articles", label: "Articles" },
           { href: "/challenge", label: "Forge Challenge" },
           { href: "/vote", label: "Community vote" },
+          { href: "/bracket-check", label: "Bracket checker" },
           { href: "/prices/movers", label: "Price movers" },
           { href: "/commanders/popular", label: "Popular commanders" },
           { href: "/commanders/budget", label: "Budget commanders" },
