@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { NeedResult } from "@/lib/ownedList";
+import DisclosureCaret, { DISCLOSURE_SUMMARY } from "@/components/DisclosureCaret";
 
 // Shows how much of a deck the member already owns, from their real-world owned-card list
 // (matched by name, basics excluded). Server-rendered on the deck editor page from the SAVED
@@ -45,9 +46,11 @@ export default function OwnedVsNeeded({
       <p className="mt-1 text-[11px] text-muted">By card name, any printing. Basic lands and tokens are not counted.</p>
 
       {result.missing.length > 0 && (
-        <details className="mt-3">
-          <summary className="cursor-pointer text-sm font-semibold text-foreground">
-            Missing ({result.missing.length})
+        <details className="group/disclosure mt-3">
+          {/* The site's one caret instead of the browser's own triangle, so "open this" looks the same everywhere. */}
+          <summary className={`flex cursor-pointer items-center gap-2 text-sm font-semibold text-foreground ${DISCLOSURE_SUMMARY}`}>
+            <span>Missing ({result.missing.length})</span>
+            <DisclosureCaret />
           </summary>
           <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
             {result.missing.map((m) => (

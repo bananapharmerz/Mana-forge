@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Ember from "@/components/Ember";
 import CardDetailModal from "@/components/CardDetailModal";
+import DisclosureCaret, { DISCLOSURE_SUMMARY } from "@/components/DisclosureCaret";
 
 type ComboSuggestion = {
   add: string;
@@ -94,11 +95,14 @@ export default function DeckBuddy({
   const hasPicks = advice && (advice.combos.length > 0 || advice.synergy.length > 0);
 
   return (
-    <details className="card-frame mt-4 p-4" open>
-      <summary className="flex cursor-pointer select-none items-center gap-2">
+    <details className="group/disclosure card-frame mt-4 p-4" open>
+      {/* Ember's picks folds away, so it gets the same caret as every other disclosure on the site:
+          with no icon people don't know the header can be clicked at all. */}
+      <summary className={`flex cursor-pointer select-none items-center gap-2 ${DISCLOSURE_SUMMARY}`}>
         <Ember mood="hyped" size={28} title="Ember, your deck buddy" />
         <span className="text-xs font-semibold uppercase tracking-wide text-gold-bright">Ember&apos;s picks</span>
         {loading && <span className="ml-auto text-[10px] text-muted">thinking…</span>}
+        <DisclosureCaret className={loading ? "" : "ml-auto"} />
       </summary>
 
       <div className="mt-3 flex items-center gap-1.5">
