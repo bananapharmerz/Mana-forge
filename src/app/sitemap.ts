@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: u("/import"), changeFrequency: "monthly", priority: 0.7 },
     ...MIGRATION_SLUGS.map((s) => ({ url: u(`/import/from/${s}`), changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: u("/edhrec-alternative"), changeFrequency: "monthly", priority: 0.7 },
+    { url: u("/play-commander-online"), changeFrequency: "monthly", priority: 0.7 },
     { url: u("/commander-deck-building-guide"), changeFrequency: "monthly", priority: 0.7 },
     { url: u("/articles"), changeFrequency: "weekly", priority: 0.7 },
     ...ARTICLES.map((a) => ({ url: u(`/articles/${a.slug}`), lastModified: new Date(`${a.updated ?? a.date}T00:00:00Z`), changeFrequency: "monthly" as const, priority: 0.6 })),

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { getMyTier } from "@/app/actions/premium";
 import TrialNudge from "@/components/TrialNudge";
 import AdSlot from "@/components/AdSlot";
@@ -265,6 +266,13 @@ export default function PlayLandingPage() {
           </li>
         ))}
       </ol>
+      <p className="mt-6 text-sm text-muted">
+        Not sure this is the right kind of table for your group?{" "}
+        <Link href="/play-commander-online" className="text-gold hover:text-gold-bright">
+          Compare the ways to play Commander online
+        </Link>
+        .
+      </p>
     </section>
 
       {showOptions && (
