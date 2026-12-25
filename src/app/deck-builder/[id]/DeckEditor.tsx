@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import CardSearchBox from "@/components/CardSearchBox";
+import FindCardsPanel from "@/components/FindCardsPanel";
 import DeckOptionsMenu from "@/components/DeckOptionsMenu";
 import CardNameZoom from "@/components/CardNameZoom";
 import PrintingPicker from "@/components/PrintingPicker";
@@ -83,6 +84,8 @@ export default function DeckEditor({
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [publicBusy, setPublicBusy] = useState(false);
   const [tokensOnly, setTokensOnly] = useState(false);
+  // "name" = the quick name autocomplete; "find" = Scryfall search syntax (FindCardsPanel).
+  const [searchMode, setSearchMode] = useState<"name" | "find">("name");
   const [showPartnerSearch, setShowPartnerSearch] = useState(false);
   const [showCompanionSearch, setShowCompanionSearch] = useState(false);
   const [partnerBusy, setPartnerBusy] = useState(false);
@@ -593,21 +596,58 @@ export default function DeckEditor({
 
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
             <div className="flex-1">
-              <CardSearchBox
-                key={tokensOnly ? "tokens" : "all"}
-                placeholder={tokensOnly ? "Search for a token to add..." : "Search for a card to add..."}
-                fetchSuggestions={tokensOnly ? autocompleteTokenNames : autocompleteCardNames}
-                onSelect={searchSelectCard}
-              />
-              <label className="mt-1 flex items-center gap-1.5 text-[11px] text-muted">
-                <input
-                  type="checkbox"
-                  checked={tokensOnly}
-                  onChange={(e) => setTokensOnly(e.target.checked)}
-                  className="h-3 w-3"
+              <div role="tablist" aria-label="How to search" className="mb-2 flex gap-1 text-xs">
+                {(
+                  [
+                    ["name", "By name"],
+                    ["find", "Find cards"],
+                  ] as const
+                ).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="tab"
+                    aria-selected={searchMode === mode}
+                    onClick={() => setSearchMode(mode)}
+                    className={`rounded-md border px-2.5 py-1 ${
+                      searchMode === mode
+                        ? "border-gold text-foreground"
+                        : "border-border text-muted hover:border-gold hover:text-foreground"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {searchMode === "find" ? (
+                <FindCardsPanel
+                  // Partners share one colour identity, so both commanders count.
+                  commanderColors={
+                    deck.commander
+                      ? [...(deck.commander.colorIdentity ?? []), ...(deck.partner?.colorIdentity ?? [])]
+                      : null
+                  }
+                  onAdd={searchSelectCard}
                 />
-                Tokens only
-              </label>
+              ) : (
+                <>
+                  <CardSearchBox
+                    key={tokensOnly ? "tokens" : "all"}
+                    placeholder={tokensOnly ? "Search for a token to add..." : "Search for a card to add..."}
+                    fetchSuggestions={tokensOnly ? autocompleteTokenNames : autocompleteCardNames}
+                    onSelect={searchSelectCard}
+                  />
+                  <label className="mt-1 flex items-center gap-1.5 text-[11px] text-muted">
+                    <input
+                      type="checkbox"
+                      checked={tokensOnly}
+                      onChange={(e) => setTokensOnly(e.target.checked)}
+                      className="h-3 w-3"
+                    />
+                    Tokens only
+                  </label>
+                </>
+              )}
               {pickerCardName && (
                 <PrintingPicker
                   key={pickerCardName}
